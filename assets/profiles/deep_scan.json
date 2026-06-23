@@ -1,0 +1,53 @@
+{
+  "name": "Deep Scan",
+  "description": "Thorough scan: all probe methods + full port range + deep fingerprinting + all enrichment plugins",
+  "created_at": "2024-01-01T00:00:00Z",
+  "updated_at": "2024-01-01T00:00:00Z",
+  "config": {
+    "targets": [],
+    "exclude_targets": [],
+    "alive_config": {
+      "methods": ["icmp", "tcp", "udp", "arp"],
+      "concurrent_hosts": 50,
+      "timeout": 5000000000,
+      "max_retries": 3,
+      "tcp_ports": [21, 22, 23, 25, 53, 80, 110, 111, 135, 139, 143, 443, 445, 993, 995, 1723, 3306, 3389, 5900, 6379, 8080, 8443, 27017],
+      "udp_ports": [53, 67, 68, 69, 123, 135, 137, 138, 161, 162, 445, 500, 514, 520, 623, 1900, 4500, 5353],
+      "enable_ttl_analysis": true,
+      "packet_interval": 1000000,
+      "source_interface": "",
+      "source_ip": "",
+      "confidence_threshold": 30,
+      "hybrid_mode": true
+    },
+    "port_scan_config": {
+      "scan_type": "tcp_connect",
+      "ports": null,
+      "port_group": "all",
+      "concurrent_ports": 500,
+      "max_pps": 5000,
+      "timeout": 5000000000,
+      "max_retries": 2,
+      "adaptive_backoff": true,
+      "source_interface": "",
+      "source_ip": "",
+      "randomize_ports": true,
+      "fragment_packets": false,
+      "enable_warmup": true,
+      "segment_threshold": 500
+    },
+    "fingerprint": {
+      "enable_nmap_probes": true,
+      "enable_recog": true,
+      "custom_probe_files": null,
+      "debug_mode": false,
+      "tls_analysis": true,
+      "enumerate_cipher_suites": true,
+      "timeout": 10000000000
+    },
+    "enrich_plugins": ["arp_lookup", "reverse_dns", "netbios", "llmnr", "mdns", "upnp_ssdp", "snmp_sysinfo", "smb_negotiate", "ssh_banner", "http_banner", "ftp_banner", "smtp_banner", "os_fingerprint"],
+    "output_format": "json",
+    "output_path": "",
+    "max_concurrency": 500
+  }
+}

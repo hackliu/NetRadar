@@ -1,0 +1,29 @@
+{
+  "_comment": "ScanTool Default Configuration - Embedded at build time",
+  "theme": "dark",
+  "language": "zh-CN",
+  "max_concurrency": 1000,
+  "default_timeout": 3000000000,
+  "default_retries": 2,
+  "custom_oui_path": "",
+  "proxy": "",
+  "log_config": {
+    "level": "info",
+    "output": "both",
+    "file_path": "",
+    "max_size_mb": 10,
+    "max_age_days": 30,
+    "mask_mac": false
+  },
+  "disclaimer_accepted": false,
+  "disclaimer_version": "",
+  "disclaimer_time": null,
+  "window_width": 1280,
+  "window_height": 900,
+  "window_x": 0,
+  "window_y": 0,
+  "last_targets": [],
+  "auto_clean_days": 90,
+  "lock_timeout": 1800000000000,
+  "lock_password": ""
+}

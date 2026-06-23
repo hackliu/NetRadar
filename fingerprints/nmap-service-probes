@@ -1,0 +1,334 @@
+# ScanTool Embedded Service Probes
+# Based on nmap-service-probes format
+# This file is embedded at build time and provides default probe definitions.
+
+Exclude 53 udp
+
+Probe TCP GetRequest q|GET / HTTP/1.0\r\n\r\n|
+rarity 1
+ports 80,81,82,83,84,85,88,280,300,443,591,593,631,751,777,800,808,843,901,981,1010,1080,1100,1241,1311,1443,1521,2000,2080,2121,2301,2381,2800,3000,3128,3300,3333,4000,4001,4002,4100,4242,4443,4567,4711,4712,4848,4993,5000,5104,5150,5222,5357,5443,5555,5601,5800,5801,5802,5900,5984,6000,6080,6173,6346,6379,6543,6666,6699,6868,7000,7004,7070,7080,7171,7443,7510,7770,7777,7778,7779,8000,8001,8008,8010,8042,8080,8081,8082,8085,8088,8090,8139,8180,8181,8200,8222,8300,8333,8400,8443,8500,8800,8834,8880,8881,8888,8899,8983,9000,9001,9002,9043,9060,9080,9090,9091,9111,9200,9292,9443,9600,9800,9943,9988,9999,10000,10443,12345,16080,18091,18092,20720,27017,28017,33333,34567,49152,50000,50070,51000,61616
+sslports 443,465,563,636,853,989,990,992,993,994,995,1443,2083,2087,2096,2252,2375,2376,2484,3269,3389,4000,4242,4848,5061,5223,5432,5986,6443,6514,8000,8080,8333,8443,8883,9001,9043,9200,9443,10000,10443,33899
+match http m|^HTTP/1\.[01] \d\d\d .*\r\nServer: Apache/(\d[-.\w]+)[^\r\n]*| p/Apache httpd/ v/$1/ i/Apache httpd $1/
+match http m|^HTTP/1\.[01] \d\d\d .*\r\nServer: nginx/(\d[-.\w]+)[^\r\n]*| p/nginx/ v/$1/ i/nginx $1/
+match http m|^HTTP/1\.[01] \d\d\d .*\r\nServer: Microsoft-IIS/(\d[-.\w]+)[^\r\n]*| p/Microsoft IIS httpd/ v/$1/ i/Microsoft IIS $1/
+match http m|^HTTP/1\.[01] \d\d\d .*\r\nServer: lighttpd/(\d[-.\w]+)[^\r\n]*| p/lighttpd/ v/$1/
+match http m|^HTTP/1\.[01] \d\d\d .*\r\nServer: Caddy/?\s*| p/Caddy httpd/
+match http m|^HTTP/1\.[01] \d\d\d .*\r\nServer: Jetty[/(](\d[-.\w]+)[^\r\n]*| p/Jetty/ v/$1/
+match http m|^HTTP/1\.[01] \d\d\d .*\r\nServer: Tomcat[/(](\d[-.\w]+)[^\r\n]*| p/Apache Tomcat/ v/$1/
+match http m|^HTTP/1\.[01] \d\d\d .*\r\nServer: gunicorn/(\d[-.\w]+)[^\r\n]*| p/gunicorn/ v/$1/
+match http m|^HTTP/1\.[01] \d\d\d .*\r\nServer: Werkzeug/(\d[-.\w]+)[^\r\n]*| p/Python Werkzeug/ v/$1/
+match http m|^HTTP/1\.[01] \d\d\d .*\r\nServer: Express/?\s*| p/Node.js Express/
+match http m|^HTTP/1\.[01] \d\d\d .*\r\n.*\n.*\nServer: [^\r\n]*\r\nX-Powered-By: Express| p/Node.js Express/
+match http m|^HTTP/1\.[01] \d\d\d .*\r\nServer: [^\r\n]*\r\nX-Powered-By: PHP/(\d[-.\w]+)| p/PHP/ v/$1/
+match http m|^HTTP/1\.[01] \d\d\d .*\r\nServer: [^\r\n]*\r\nX-AspNet-Version: ([\d.]+)| p/ASP.NET/ v/$1/
+softmatch http m|^HTTP/1\.[01] \d\d\d .*\r\nServer: ([^\r\n]+)| p/$1/
+
+Probe TCP TLSSessionReq q|\x16\x03[\x00-\x09]..\x01\x00..\x03\x03| q|\x16\x03[\x00-\x09]..\x02\x00..\x03\x03|
+rarity 1
+ports 25,53,110,143,261,271,389,443,465,563,585,587,636,853,902,989,990,992,993,994,995,1194,1290,1443,1494,1521,1645,1646,1830,2083,2087,2096,2252,2375,2376,2427,2484,2612,2710,3268,3269,3306,3389,3899,4000,4242,4333,4848,4979,5061,5100,5222,5223,5269,5432,5671,5800,5986,6080,6443,6514,6600,7000,7070,7778,8083,8333,8443,8834,8883,9043,9200,9443,10000,10443,16002,19638,27017,28017,33434,35354,37601,50003
+match ssl m|^(\x16\x03[\x00-\x09]..[\x02\x10\x11\x12\x13\x14\x15\x16\x17\x18])| p/SSL/TLS/
+match ssl m|^\x15\x03[\x00-\x09]\x02\x02\x28| p/SSL/TLS/ i/TLS alert - handshake failure/
+softmatch ssl m|^[\x15-\x16]\x03| p/SSL/TLS/
+
+# === SSH ===
+Probe TCP SSH-2.0 q|SSH-2.0-|
+rarity 1
+ports 22,2222,22222,6022,2022,7022,8022,9022
+match ssh m|^SSH-([\d.]+)-([^\r\n]+)| p/OpenSSH/ v/$1/ i/$2/ h/$2/
+match ssh m|^SSH-([\d.]+)-dropbear_([^\r\n]+)| p/Dropbear SSH/ v/$1/ i/$2/
+match ssh m|^SSH-([\d.]+)-libssh[_-]([^\r\n]+)| p/libssh/ v/$1/ i/$2/
+softmatch ssh m|^SSH-([\d.]+)-([^\r\n]+)| p/$2/ v/$1/
+
+# === FTP ===
+Probe TCP FTPBanner q||
+rarity 2
+ports 21,990,2121,2100,10021,20021
+match ftp m|^220[ -]([^\r\n]*Microsoft[^\r\n]*)| p/Microsoft ftpd/ i/Microsoft FTP Service/
+match ftp m|^220[ -]([^\r\n]*FileZilla[^\r\n]*)| p/FileZilla ftpd/
+match ftp m|^220[ -]([^\r\n]*ProFTPD[^\r\n]*([\d.]+)[^\r\n]*)| p/ProFTPD/ v/$2/
+match ftp m|^220[ -]([^\r\n]*vsFTPd[^\r\n]*([\d.]+)[^\r\n]*)| p/vsftpd/ v/$2/
+match ftp m|^220[ -]([^\r\n]*Pure-FTPd[^\r\n]*)| p/Pure-FTPd/
+softmatch ftp m|^220[ -]([^\r\n]+)| p/$1/
+
+# === SMTP ===
+Probe TCP SMTPServer q|EHLO scantool.local\r\n|
+rarity 1
+ports 25,465,587,2525,1587
+totalwaitms 5000
+match smtp m|^220[ -]([^\r\n]*Microsoft[^\r\n]*)| p/Microsoft Exchange SMTP/ i/$1/
+match smtp m|^220[ -]([^\r\n]*Postfix[^\r\n]*)| p/Postfix smtpd/ i/$1/
+match smtp m|^220[ -]([^\r\n]*Exim[^\r\n]*([\d.]+)[^\r\n]*)| p/Exim smtpd/ v/$2/
+match smtp m|^220[ -]([^\r\n]*Sendmail[^\r\n]*([\d.]+)[^\r\n]*)| p/Sendmail/ v/$2/
+softmatch smtp m|^220[ -]([^\r\n]+)| p/SMTP/ i/$1/
+
+# === DNS ===
+Probe UDP DNSVersionBindReq q|\x00\x00\x10\x00\x00\x00\x00\x00\x00\x00\x00\x00\x07version\x04bind\x00\x00\x10\x00\x03|
+rarity 3
+ports 53
+match dns m|^\x00\x00\x84\x00.*\x07version\x04bind.*\x0cTXT.*| p/DNS Server/
+match dns m|^.*\x07version\x04bind.*BIND (\d[-.\w]+)| p/ISC BIND/ v/$1/
+match dns m|^.*\x07version\x04bind.*dnsmasq-(\d[-.\w]+)| p/dnsmasq/ v/$1/
+match dns m|^.*\x07version\x04bind.*Microsoft DNS (\d[-.\w]+)| p/Microsoft DNS/ v/$1/
+
+# === MySQL ===
+Probe TCP MySQL q||
+rarity 2
+ports 3306,3307,33306
+match mysql m|^.\x00\x00\x00\x0a(\d[-.\w]+)\x00| p/MySQL/ v/$1/
+match mysql m|^.\x00\x00\x00\x0a([\d.]+)-MariaDB| p/MariaDB/ v/$1/
+match mysql m|^[\x00-\x09]\x00\x00\x00\x0a[\d.]+| p/MySQL/
+match mysql m|^[\x00-\x09]\x00\x00\xff\xff| p/MySQL/ i/Error: access denied/
+match mysql m|^\x08\x00\x00\x00\x04| p/MySQL/ i/Error: host not allowed to connect/
+
+# === PostgreSQL ===
+Probe TCP PostgreSQL q||
+rarity 2
+ports 5432,15432,25432
+match postgresql m|^E\x00\x00\x00\x0bSFATAL| p/PostgreSQL/
+match postgresql m|^N\x00\x00\x00| p/PostgreSQL/
+match postgresql m|^R\x00\x00\x00\x08\x00\x00\x00\x00| p/PostgreSQL/ i/Authentication required/
+softmatch postgresql m|^[ENR]\x00| p/PostgreSQL/
+
+# === Redis ===
+Probe TCP Redis q|*1\r\n$4\r\nPING\r\n|
+rarity 2
+ports 6379,6380,16379,26379
+match redis m|^\+\+PONG\r\n| p/Redis key-value store/
+match redis m|^-NOAUTH| p/Redis key-value store/ i/Authentication required/
+match redis m|^-DENIED| p/Redis key-value store/ i/Access denied/
+match redis m|^-ERR| p/Redis key-value store/ i/Error response/
+softmatch redis m|^\+PONG| p/Redis key-value store/
+
+# === MongoDB ===
+Probe TCP MongoDB q|\x3f\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xd4\x07\x00\x00\x00\x00\x00\x00admin.$cmd\x00\x00\x00\x00\x00\x01\x00\x00\x00\x0cisMaster\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00|
+rarity 3
+ports 27017,27018,27019,28017
+match mongodb m|.*\"version\"\s*:\s*\"([\d.]+)\".*| p/MongoDB/ v/$1/
+match mongodb m|.*\"errmsg\"| p/MongoDB/ i/Access denied/
+match mongodb m|.*\"maxBsonObjectSize\"| p/MongoDB/
+match mongodb m|^\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00| p/MongoDB/
+
+# === Microsoft SQL Server ===
+Probe TCP MSSQL q|\x12\x01\x00\x34\x00\x00\x00\x00\x00\x00\x15\x00\x06\x01\x00\x1b\x00\x01\x02\x00\x1c\x00\x0c\x03\x00\x28\x00\x04\xff\x08\x00\x01\x55\x00\x00\x00\x4d\x53\x53\x51\x4c\x53\x65\x72\x76\x65\x72\x00\x48\x0f\x00\x00|
+rarity 2
+ports 1433,1434,2433,3433
+match mssql m|^.*Version=(\d+\.\d+\.\d+\.\d+).*| p/Microsoft SQL Server/ v/$1/
+match mssql m|^.*Microsoft SQL Server (\d+).*| p/Microsoft SQL Server/ v/$1/
+match mssql m|^\x04\x01\x00\x25\x00\x00\x01\x00\x00\x00\x15\x00\x06\x01| p/Microsoft SQL Server/
+
+# === RDP ===
+Probe TCP RDP q|\x03\x00\x00\x13\x0e\xe0\x00\x00\x00\x00\x00\x01\x00\x08\x00\x03\x00\x00\x00|
+rarity 2
+ports 3389,3390,13389,53389
+match rdp m|^\x03\x00\x00\x13\x0e\xd0\x00\x00\x00\x00\x00\x01\x00\x08\x00\x00\x00\x00\x00| p/Microsoft RDP/
+match rdp m|^\x03\x00\x00\x13\x0e\xd0| p/Microsoft RDP/
+match rdp m|^\x03\x00\x00\x0b\x06\xd0| p/Microsoft RDP/
+
+# === VNC ===
+Probe TCP VNC q||
+rarity 3
+ports 5900,5901,5902,5903,5904,5905,5906,5907,5908,5909,5910
+match vnc m|^RFB ([\d.]+)\n| p/VNC/ v/$1/
+match vnc m|^RFB | p/VNC/
+
+# === Telnet ===
+Probe TCP Telnet q||
+rarity 2
+ports 23,2323,8023
+match telnet m|^\xff\xfb\x01\xff\xfb\x03\xff\xfd\x18\xff\xfd\x1f| p/Telnet/
+match telnet m|^\xff\xfd(..)?\xff\xfb| p/Telnet/
+match telnet m|^\r\nWelcome| p/Telnet/
+match telnet m|^User Access Verification| p/Cisco IOS telnet/ o/Cisco IOS/
+match telnet m|^.*(?:login|Username):\s*$| p/Telnet/ i/Login prompt/
+
+# === LDAP ===
+Probe TCP LDAP q|\x30\x0c\x02\x01\x01\x60\x07\x02\x01\x03\x04\x00\x80\x00|
+rarity 3
+ports 389,636,3268,3269
+match ldap m|^0\x0c\x02\x01\x01\x61| p/LDAP/
+match ldap m|^0.*\x04\x00\x04\x00| p/LDAP/
+
+# === NTP ===
+Probe UDP NTP q|\x17\x00\x03\x2a\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00|
+rarity 3
+ports 123
+match ntp m|^\x1c\x02| p/NTP/
+match ntp m|^[\x1c\x1d\xdc]\x02| p/NTP/
+
+# === SNMP ===
+Probe UDP SNMPv1GetRequest q|\x30\x29\x02\x01\x00\x04\x06\x70\x75\x62\x6c\x69\x63\xa0\x1c\x02\x02\x00\x01\x02\x01\x00\x02\x01\x00\x30\x10\x30\x0e\x06\x0a\x2b\x06\x01\x02\x01\x01\x01\x00\x05\x00|
+rarity 2
+ports 161,162,1161,8161
+match snmp m|^0[\x29-\x7f]\x02\x01\x00\x04\x06public| p/SNMP/ i/community: public/
+match snmp m|^0.*\x02\x01\x00\x04| p/SNMP/
+match snmp m|^0.*\x04\x06public| p/SNMP/ i/community: public/
+
+# === SMB ===
+Probe TCP SMB Negotiate q|\x00\x00\x00\x54\xff\x53\x4d\x42\x72\x00\x00\x00\x00\x18\x01\x28\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xfe\xff\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00|
+rarity 2
+ports 139,445
+match smb m|^\x00\x00\x00..\xff\x53\x4d\x42| p/SMB/
+match smb m|^\x00\x00\x00..\xffSMBr| p/SMB/
+match smb m|^.*SMBr\x00\x00\x00\x00\x98| p/SMB/
+
+# === Docker ===
+Probe TCP Docker q|GET /version HTTP/1.1\r\nHost: localhost\r\n\r\n|
+rarity 4
+ports 2375,2376,4243
+match docker m|^HTTP/1\.[01] \d\d\d .*\r\n.*\"Version\":\s*\"([\d.]+)\"| p/Docker/ v/$1/
+match docker m|^HTTP/1\.[01] \d\d\d .*\r\n.*\"ApiVersion\"| p/Docker/
+
+# === Kubernetes ===
+Probe TCP K8s q|GET /version HTTP/1.1\r\nHost: localhost\r\n\r\n|
+rarity 4
+ports 6443,443,8443
+match kubernetes m|^HTTP/1\.[01] \d\d\d .*\r\n.*\"major\":\s*\"(\d+)\".*\"minor\":\s*\"(\d+)\"| p/Kubernetes API/ v/$1.$2/
+
+# === Elasticsearch ===
+Probe TCP ES q|GET / HTTP/1.1\r\nHost: localhost\r\n\r\n|
+rarity 3
+ports 9200,9300,9201,9301
+match elasticsearch m|^HTTP/1\.[01] \d\d\d .*\r\n.*\"cluster_name\"\s*:\s*\"([^\"]+)\"| p/Elasticsearch/ i/cluster: $1/
+match elasticsearch m|^HTTP/1\.[01] \d\d\d .*\r\n.*\"number\"\s*:\s*\"([\d.]+)\"| p/Elasticsearch/ v/$1/
+match elasticsearch m|^HTTP/1\.[01] \d\d\d .*\r\n.*\"tagline\"\s*:\s*\"([^\"]+)\"| p/Elasticsearch/ i/$1/
+
+# === Modbus ===
+Probe TCP Modbus q|\x00\x01\x00\x00\x00\x06\x01\x03\x00\x00\x00\x01|
+rarity 5
+ports 502,802,1502
+match modbus m|^\x00\x01\x00\x00\x00\x05\x01\x03\x02| p/Modbus/
+match modbus m|^\x00\x01\x00\x00\x00\x03\x01\x83| p/Modbus/ i/Exception/
+
+# === SIP ===
+Probe UDP SIPOptions q|OPTIONS sip:nm SIP/2.0\r\nVia: SIP/2.0/UDP nm;branch=foo\r\nFrom: sip:nm@nm;tag=root\r\nTo: sip:nm@nm\r\nCall-ID: 50000\r\nCSeq: 42 OPTIONS\r\nMax-Forwards: 70\r\nContent-Length: 0\r\n\r\n|
+rarity 3
+ports 5060,5061,5062,5063,5064,5065
+match sip m|^SIP/2\.0 \d\d\d| p/SIP/
+match sip m|^SIP/2\.0 200 OK.*\r\nServer: ([^\r\n]+)| p/SIP/ i/$1/
+
+# === mDNS ===
+Probe UDP mDNS q|\x00\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x09_services\x07_dns-sd\x04_udp\x05local\x00\x00\x0c\x00\x01|
+rarity 3
+ports 5353
+match mdns m|^.*local\x00\x00\x0c\x00\x01| p/mDNS/
+match mdns m|^.*_http._tcp.local| p/mDNS/ i/HTTP service advertised/
+
+# === SSDP ===
+Probe UDP SSDP q|M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: "ssdp:discover"\r\nMX: 2\r\nST: upnp:rootdevice\r\n\r\n|
+rarity 3
+ports 1900
+match upnp m|^HTTP/1\.1 200 OK\r\n.*ST: upnp:rootdevice| p/UPnP/
+match upnp m|^HTTP/1\.1 200 OK\r\n.*Server: ([^\r\n]+)| p/UPnP/ i/$1/
+
+# === NetBIOS ===
+Probe UDP NetBIOS q|\x00\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x20\x43\x4b\x41\x41\x41\x41\x41\x41\x41\x41\x41\x41\x41\x41\x41\x41\x41\x41\x41\x41\x41\x41\x41\x41\x41\x41\x41\x41\x41\x41\x41\x41\x00\x00\x21\x00\x01|
+rarity 3
+ports 137
+match netbios m|^.*\x00\x01\x00\x00\x00\x00| p/NetBIOS/
+
+# === IPMI / RMCP ===
+Probe UDP IPMI q|\x06\x00\xff\x07\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x09\x20\x18\xc8\x81\x00\x38\x8e\x04\xb5|
+rarity 5
+ports 623
+match ipmi m|^\x06\x00\xff\x07| p/IPMI/
+
+# === BACnet ===
+Probe UDP BACnet q|\x81\x0a\x00\x11\x01\x04\xff\xff\x00\xff\xff\x19\x55\x3f\x0c\x0c\x00\x00\x00\x00\x00\x00\x19\x55|
+rarity 5
+ports 47808
+match bacnet m|^\x81\x0a| p/BACnet/
+
+# === EtherNet/IP ===
+Probe TCP EtherNetIP q|\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x63\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00|
+rarity 5
+ports 44818,2222
+match ethernetip m|^\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01| p/EtherNet/IP/
+
+# === IMAP ===
+Probe TCP IMAP q||
+rarity 2
+ports 143,993,1143,4143
+match imap m|^\* OK.*IMAP(\d)rev(\d+)[^\r\n]*| p/IMAP/ v/$1 rev$2/
+match imap m|^\* OK.*Dovecot[^\r\n]*| p/Dovecot imapd/
+match imap m|^\* OK.*Courier-IMAP[^\r\n]*| p/Courier imapd/
+match imap m|^\* OK.*Zimbra[^\r\n]*| p/Zimbra imapd/
+softmatch imap m|^\* OK ([^\r\n]+)| p/IMAP/ i/$1/
+
+# === POP3 ===
+Probe TCP POP3 q||
+rarity 2
+ports 110,995,1110,4110
+match pop3 m|^\+OK.*POP3[^\r\n]*| p/POP3/
+match pop3 m|^\+OK.*Dovecot[^\r\n]*| p/Dovecot pop3d/
+match pop3 m|^\+OK.*Courier[^\r\n]*| p/Courier pop3d/
+softmatch pop3 m|^\+OK ([^\r\n]+)| p/POP3/ i/$1/
+
+# === Oracle TNS ===
+Probe TCP OracleTNS q|\x00\x57\x00\x00\x01\x00\x00\x00\x01\x39\x01\x2c\x00\x00\x08\x00\x7f\xff\x7f\x08\x00\x00\x01\x00\x00\x3a\x00\x3a\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x34\xe6\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00|
+rarity 3
+ports 1521,1522,1523,1524,1525,1526
+match oracle-tns m|^.{20}.*\(DESCRIPTION| p/Oracle TNS Listener/
+match oracle-tns m|^.{20}.*\(HOST=| p/Oracle TNS Listener/
+match oracle-tns m|^.{4}..\x00.{4}\x00| p/Oracle TNS/
+
+# === Cassandra ===
+Probe TCP Cassandra q|\x04\x00\x00\x00\x04\x00\x00\x00\x01\x00\x00\x00\x04\x00\x03\x00\x01\x00\x04\x00\x03\x00\x0b\x00\x02\x00\x0bCQL_VERSION\x00\x01\x003.0.0\x00\x02\x00\x0bCOMPRESSION\x00\x01\x00\x04snappy|
+rarity 5
+ports 9042,9160
+match cassandra m|^\x84\x00\x00\x00\x04| p/Apache Cassandra/
+
+# === Memcached ===
+Probe TCP Memcached q|stats\r\n|
+rarity 3
+ports 11211,11212
+match memcached m|^STAT pid| p/Memcached/
+match memcached m|^STAT version ([\d.]+)| p/Memcached/ v/$1/
+match memcached m|^ERROR| p/Memcached/
+
+# === RabbitMQ ===
+Probe TCP AMQP q|AMQP\x00\x00\x09\x01|
+rarity 4
+ports 5672,5671,15672,25672
+match amqp m|^AMQP\x00\x00\x09\x01| p/RabbitMQ AMQP/
+match amqp m|^AMQP| p/AMQP/
+
+# === Jenkins ===
+Probe TCP Jenkins q|GET /login HTTP/1.1\r\nHost: localhost\r\n\r\n|
+rarity 4
+ports 8080,8081,8443,8888,9090,50000
+match jenkins m|^HTTP/1\.[01] \d\d\d .*\r\n.*X-Jenkins: (\d[-.\w]+)| p/Jenkins/ v/$1/
+match jenkins m|^HTTP/1\.[01] \d\d\d .*\r\n.*X-Jenkins-CLI| p/Jenkins/
+match jenkins m|^HTTP/1\.[01] \d\d\d .*\r\nServer:.*Jenkins| p/Jenkins/
+
+# === Grafana ===
+Probe TCP Grafana q|GET /api/health HTTP/1.1\r\nHost: localhost\r\n\r\n|
+rarity 4
+ports 3000,3001
+match grafana m|^HTTP/1\.[01] \d\d\d .*\r\n.*\"database\":\s*\"ok\"| p/Grafana/
+
+# === Prometheus ===
+Probe TCP Prometheus q|GET /metrics HTTP/1.1\r\nHost: localhost\r\n\r\n|
+rarity 4
+ports 9090,9091,9092
+match prometheus m|^HTTP/1\.[01] \d\d\d .*\r\n.*prometheus_tsdb| p/Prometheus/
+match prometheus m|^HTTP/1\.[01] \d\d\d .*\r\n.*promhttp_metric_handler| p/Prometheus/
+
+# === Cisco SMI ===
+Probe TCP CiscoSMI q||
+rarity 5
+ports 22,23,80,443
+match ciscosmi m|^.*Cisco IOS Software.*Version ([^\s,]+)| p/Cisco IOS/ v/$1/ o/IOS/
+match ciscosmi m|^.*Cisco IOS XE Software.*Version ([^\s,]+)| p/Cisco IOS XE/ v/$1/ o/IOS-XE/
+
+# === NX-OS ===
+Probe TCP NexusSSH q|SSH-2.0-|
+rarity 5
+ports 22
+match nxos m|^SSH-2\.0-Cisco NX-OS| p/Cisco NX-OS/ o/NX-OS/
+
+# Fallback probes
+Probe TCP NULL q||
+rarity 99
+ports 1-65535
+totalwaitms 200
+tcpwrappedms 200

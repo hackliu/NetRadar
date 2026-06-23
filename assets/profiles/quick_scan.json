@@ -1,0 +1,53 @@
+{
+  "name": "Quick Scan",
+  "description": "Fast scan: ICMP ping + Top 100 ports, ideal for quick network overview",
+  "created_at": "2024-01-01T00:00:00Z",
+  "updated_at": "2024-01-01T00:00:00Z",
+  "config": {
+    "targets": [],
+    "exclude_targets": [],
+    "alive_config": {
+      "methods": ["icmp", "tcp"],
+      "concurrent_hosts": 200,
+      "timeout": 1000000000,
+      "max_retries": 1,
+      "tcp_ports": [80, 443, 445, 22, 3389],
+      "udp_ports": [53, 161],
+      "enable_ttl_analysis": true,
+      "packet_interval": 0,
+      "source_interface": "",
+      "source_ip": "",
+      "confidence_threshold": 50,
+      "hybrid_mode": true
+    },
+    "port_scan_config": {
+      "scan_type": "tcp_syn",
+      "ports": null,
+      "port_group": "top100",
+      "concurrent_ports": 500,
+      "max_pps": 20000,
+      "timeout": 1000000000,
+      "max_retries": 0,
+      "adaptive_backoff": true,
+      "source_interface": "",
+      "source_ip": "",
+      "randomize_ports": true,
+      "fragment_packets": false,
+      "enable_warmup": false,
+      "segment_threshold": 1000
+    },
+    "fingerprint": {
+      "enable_nmap_probes": true,
+      "enable_recog": false,
+      "custom_probe_files": null,
+      "debug_mode": false,
+      "tls_analysis": true,
+      "enumerate_cipher_suites": false,
+      "timeout": 3000000000
+    },
+    "enrich_plugins": ["arp_lookup", "reverse_dns", "http_banner", "ssh_banner"],
+    "output_format": "json",
+    "output_path": "",
+    "max_concurrency": 500
+  }
+}

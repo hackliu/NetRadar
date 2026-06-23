@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<fingerprints matches="http_servers" protocol="http">
+  <fingerprint pattern="^Apache$">
+    <description>Apache HTTP Server</description>
+    <example>Apache</example>
+    <param pos="0" name="service.vendor" value="Apache"/>
+    <param pos="0" name="service.product" value="httpd"/>
+  </fingerprint>
+  <fingerprint pattern="^nginx$">
+    <description>Nginx</description>
+    <example>nginx</example>
+    <param pos="0" name="service.vendor" value="NGINX"/>
+    <param pos="0" name="service.product" value="nginx"/>
+  </fingerprint>
+  <fingerprint pattern="^Microsoft-IIS/([\d.]+)$">
+    <description>Microsoft IIS</description>
+    <example>Microsoft-IIS/10.0</example>
+    <param pos="0" name="service.vendor" value="Microsoft"/>
+    <param pos="0" name="service.product" value="IIS"/>
+    <param pos="1" name="service.version" value=""/>
+  </fingerprint>
+  <fingerprint pattern="^Apache Tomcat$">
+    <description>Apache Tomcat</description>
+    <example>Apache Tomcat</example>
+    <param pos="0" name="service.vendor" value="Apache"/>
+    <param pos="0" name="service.product" value="Tomcat"/>
+  </fingerprint>
+  <fingerprint pattern="^Jetty(?:\((\d[^)]*)\))?$">
+    <description>Eclipse Jetty</description>
+    <example>Jetty(9.4.48)</example>
+    <param pos="0" name="service.vendor" value="Eclipse"/>
+    <param pos="0" name="service.product" value="Jetty"/>
+    <param pos="1" name="service.version" value=""/>
+  </fingerprint>
+  <fingerprint pattern="^lighttpd/([\d.]+)$">
+    <description>Lighttpd</description>
+    <example>lighttpd/1.4.55</example>
+    <param pos="0" name="service.vendor" value="Lighttpd"/>
+    <param pos="0" name="service.product" value="lighttpd"/>
+    <param pos="1" name="service.version" value=""/>
+  </fingerprint>
+  <fingerprint pattern="^CouchDB/([\d.]+)">
+    <description>Apache CouchDB</description>
+    <example>CouchDB/2.3.1</example>
+    <param pos="0" name="service.vendor" value="Apache"/>
+    <param pos="0" name="service.product" value="CouchDB"/>
+    <param pos="1" name="service.version" value=""/>
+  </fingerprint>
+  <fingerprint pattern="^Cherokee/([\d.]+)">
+    <description>Cherokee Web Server</description>
+    <example>Cherokee/1.2.104</example>
+    <param pos="0" name="service.vendor" value="Cherokee"/>
+    <param pos="0" name="service.product" value="Cherokee"/>
+    <param pos="1" name="service.version" value=""/>
+  </fingerprint>
+  <fingerprint pattern="^Caddy$">
+    <description>Caddy Web Server</description>
+    <example>Caddy</example>
+    <param pos="0" name="service.vendor" value="Caddy"/>
+    <param pos="0" name="service.product" value="Caddy"/>
+  </fingerprint>
+  <fingerprint pattern="^Gunicorn/([\d.]+)$">
+    <description>Gunicorn WSGI Server</description>
+    <example>Gunicorn/20.0.4</example>
+    <param pos="0" name="service.vendor" value="Gunicorn"/>
+    <param pos="0" name="service.product" value="gunicorn"/>
+    <param pos="1" name="service.version" value=""/>
+  </fingerprint>
+</fingerprints>
